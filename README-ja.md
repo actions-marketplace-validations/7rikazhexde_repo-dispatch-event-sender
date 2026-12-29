@@ -38,12 +38,12 @@
 
 ### 必須
 
-- Python 3.10+
+- Python 3.11+
 - GitHub CLI (`gh`)
 
 ### 任意
 
-- [Poetry](https://python-poetry.org/)
+- [uv](https://docs.astral.sh/uv/)
 
 ## 使用方法
 
@@ -58,17 +58,14 @@ cd repo-dispatch-event-sender
 
 #### 依存関係をインストールする
 
-[Poetry](https://python-poetry.org/) がインストールされていることを確認し、以下を実行します。これにより、仮想環境が作成され、必要な依存関係がインストールされます。
+[uv](https://docs.astral.sh/uv/) がインストールされていることを確認し、以下を実行します。これにより、仮想環境が作成され、必要な依存関係がインストールされます。
 
 ```bash
-poetry install
+uv sync
 ```
 
-`venv`などの仮想環境を使用する場合は、下記で依存関係をインストールしてください。
-
-```bash
-pip install requirement.txt requirement-dev.txt
-```
+> [!NOTE]
+> スクリプト自体はPython標準ライブラリのみを使用しているため、依存関係をインストールせずに`python`で直接実行することもできます。
 
 #### 設定
 
@@ -77,21 +74,21 @@ pip install requirement.txt requirement-dev.txt
 > [!NOTE]
 > 事前に以下の**環境変数**を設定してください。
 
-| 入力項目           | 説明                                                   |Required|
-|-------------------|--------------------------------------------------------|--------|
-| `REPOSITORY_NAME` | 対象リポジトリの名前 (例: `yourusername/yourrepo`)       | Yes    |
-| `EVENT_TYPE`      | トリガーするイベントの種類 (例: `test_workflow`)          | Yes    |
-| `OS_LIST`         | OS一覧 (例: '[ubuntu-latest,macos-13,windows-latest]')  | Yes    |
-| `VERSION_LIST`    | バージョン一覧 (例: Pythonの場合: '[3.11,3.12,3.13]')    | Yes    |
-| `GHPAGES_BRANCH`  | GitHub Pagesブランチ (デフォルトは `gh_pages`)           | No     |
-| `CUSTOM_PARAM`    | ペイロードのカスタムパラメータ（オプション）               | No     |
+| 入力項目              | 説明                                                      | Required |
+|-------------------|---------------------------------------------------------|----------|
+| `REPOSITORY_NAME` | 対象リポジトリの名前 (例: `yourusername/yourrepo`)                 | Yes      |
+| `EVENT_TYPE`      | トリガーするイベントの種類 (例: `test_workflow`)                      | Yes      |
+| `OS_LIST`         | OS一覧 (例: '[ubuntu-latest,macos-latest,windows-latest]') | Yes      |
+| `VERSION_LIST`    | バージョン一覧 (例: Pythonの場合: '[3.11,3.12,3.13]')              | Yes      |
+| `GHPAGES_BRANCH`  | GitHub Pagesブランチ (デフォルトは `gh-pages`)                    | No       |
+| `CUSTOM_PARAM`    | ペイロードのカスタムパラメータ（オプション）                                  | No       |
 
 #### 使用方法
 
 GitHubリポジトリディスパッチイベントをトリガーするには、以下のコマンドを実行します。
 
 ```bash
-poetry run python repo_dispatch_event_sender/src/dispatch/send_payload.py
+uv run python repo_dispatch_event_sender/src/dispatch/send_payload.py
 ```
 
 ### ワークフロー向け
@@ -122,18 +119,18 @@ jobs:
           repository_name: '7rikazhexde/repo-dispatch-event-sender'
           event_type: 'repo-dispatch-event-receive'
           ghpages_branch: 'ghpages'  # オプション1
-          os_list: '[ubuntu-latest,macos-13,windows-latest]'
+          os_list: '[ubuntu-latest,macos-latest,windows-latest]'
           version_list: '[3.11,3.12]'
           custom_param: 'custom_param_test_val'  # オプション2
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }} # オプション3
-          #GH_TOKEN: ${{ secrets.YOURT_GHA_PAT }} # オプション3
+          #GH_TOKEN: ${{ secrets.YOUR_GHA_PAT }} # オプション3
 ```
 
 > [!NOTE]
 > **オプション1:**\
-> デフォルト値(`'gh_pages'`)と異なるブランチ名を指定する場合はその値でペイロードを作成します。\
-> 省略した場合はデフォルト値(`'gh_pages'`)でペイロードを作成します。  
+> デフォルト値(`'gh-pages'`)と異なるブランチ名を指定する場合はその値でペイロードを作成します。\
+> 省略した場合はデフォルト値(`'gh-pages'`)でペイロードを作成します。  
 >
 > **オプション2:**\
 > 省略可能です。省略した場合はペイロードに含まれません。

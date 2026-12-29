@@ -10,7 +10,6 @@ repos:
         args: [--markdown-linebreak-ext=md]
       # Make the last line of the file a newline code
       - id: end-of-file-fixer
-        exclude: '^(requirements.txt|requirements-dev.txt)$'
       # Unify line break code to LF
       - id: mixed-line-ending
         args: [--fix=lf]
@@ -21,7 +20,7 @@ repos:
 
   # https://github.com/shellcheck-py/shellcheck-py?tab=readme-ov-file#usage
   - repo: https://github.com/shellcheck-py/shellcheck-py
-    rev: v0.11.0.1-1
+    rev: v0.12.0.1
     hooks:
       - id: shellcheck
 
@@ -30,52 +29,29 @@ repos:
     hooks:
       - id: actionlint
 
-  # https://python-poetry.org/docs/pre-commit-hooks/#usage
-  - repo: https://github.com/python-poetry/poetry
-    # Cannot be executed with local designation (as of 24.8.3)
-    rev: 2.4.1
+  # https://docs.astral.sh/uv/guides/integration/pre-commit/
+  - repo: https://github.com/astral-sh/uv-pre-commit
+    rev: 0.14.0
     hooks:
-      - id: poetry-check
-        verbose: true
-      - id: poetry-lock
-        verbose: true
-
-  #- repo: local
-  #  hooks:
-  #    - id: poetry-export
-  #      name: Export requirements.txt
-  #      entry: poetry export -f requirements.txt -o requirements.txt --without-hashes
-  #      language: python
-  #      pass_filenames: false
-  #      additional_dependencies:
-  #        - "poetry"
-  #        - "poetry-plugin-export"
-  #    - id: poetry-export-dev
-  #      name: Export dev requirements.txt
-  #      entry: poetry export --with dev -f requirements.txt -o requirements-dev.txt --without-hashes
-  #      language: python
-  #      pass_filenames: false
-  #      additional_dependencies:
-  #        - "poetry"
-  #        - "poetry-plugin-export"
+      - id: uv-lock
 
   # Reference: https://github.com/DavidAnson/markdownlint-cli2#overview
   # > markdownlint-cli is a traditional command-line interface for markdownlint.
   - repo: https://github.com/igorshubovych/markdownlint-cli
-    rev: v0.49.1
+    rev: v0.50.1
     hooks:
       - id: markdownlint
         args: ["--config", ".markdownlint.json", "README.md"]
 
   - repo: https://github.com/charliermarsh/ruff-pre-commit
-    rev: v0.16.5
+    rev: v0.17.8
     hooks:
       - id: ruff
         args: ["--fix","repo_dispatch_event_sender"]
       - id: ruff-format
 
   - repo: https://github.com/pre-commit/mirrors-mypy
-    rev: v2.3.1
+    rev: v2.5.0
     hooks:
       - id: mypy
         additional_dependencies: [types-requests==2.32.0.20240622]

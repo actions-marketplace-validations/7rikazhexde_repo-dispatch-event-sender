@@ -9,7 +9,7 @@ name: Dependabot PR Check
 # 3. Set variables using 7rikazhexde/json2vars-setter action
 # 4. Set up your time zone (Asia/Tokyo)
 # 5. Repository Checkout
-# 6. Installing Poetry
+# 6. Installing uv
 # 7. Dependency cache
 # 8. Install Project Dependencies
 # 9. Test execution and coverage calculation
@@ -69,36 +69,37 @@ jobs:
         with:
           python-version: ${{matrix.python-version}}
       - name: Set timezone
-        uses: szenius/set-timezone@v2.0
-        with:
-          timezoneLinux: "Asia/Tokyo"
-          timezoneMacos: "Asia/Tokyo"
-          timezoneWindows: "Tokyo Standard Time"
+        shell: bash
+        run: |
+          case "$RUNNER_OS" in
+            Linux)   sudo timedatectl set-timezone Asia/Tokyo ;;
+            macOS)   sudo systemsetup -settimezone Asia/Tokyo > /dev/null ;;
+            Windows) powershell -NoProfile -Command 'Set-TimeZone -Id "Tokyo Standard Time"' ;;
+          esac
       - name: Check timezone
         shell: bash
         run: |
           echo "System date: $(date)"
           echo "TZ environment variable: $TZ"
           python -c "import datetime, platform; print(f'Python timezone: {datetime.datetime.now().astimezone().tzinfo}'); print(f'OS: {platform.system()}')"
-      - name: Install poetry
-        run: pip install poetry
-      - name: Cache dependencies
-        uses: actions/cache@v6.1.0
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
         with:
-          path: ~/.cache/pypoetry
-          key: ${{ runner.os }}-poetry-${{ hashFiles('**/poetry.lock') }}
+          python-version: ${{ matrix.python-version }}
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
       - name: Install dependencies
-        run: poetry install
+        run: uv sync --locked
       - name: Run test
         shell: bash
         id: pytest
         # Mac / Linux
-        # run: poetry run pytest --durations=0 --junitxml=pytest.xml --cov-report xml:coverage.xml --cov=project_a tests/ | tee pytest-coverage.txt
-        # Windowss
-        # run: poetry run pytest --durations=0 --junitxml=pytest.xml --cov-report xml:coverage.xml --cov=project_a tests/ | Tee-Object -FilePath pytest-coverage.txt
+        # run: uv run pytest --durations=0 --junitxml=pytest.xml --cov-report xml:coverage.xml --cov=project_a tests/ | tee pytest-coverage.txt
+        # Windows
+        # run: uv run pytest --durations=0 --junitxml=pytest.xml --cov-report xml:coverage.xml --cov=project_a tests/ | Tee-Object -FilePath pytest-coverage.txt
         run: |
-          poetry run task test_ci_xml
-          coverage_percentage=$(poetry run coverage report | grep TOTAL | awk '{print $NF}' | sed 's/%//')
+          uv run task test_ci_xml
+          coverage_percentage=$(uv run coverage report | grep TOTAL | awk '{print $NF}' | sed 's/%//')
           echo "Current coverage: $coverage_percentage%"
           echo "COVERAGE=$coverage_percentage" >> "$GITHUB_ENV"
       - name: Check coverage
@@ -116,7 +117,7 @@ jobs:
           fi
       - name: Pytest coverage comment
         id: coverageComment
-        uses: MishaKav/pytest-coverage-comment@v1.12.1
+        uses: MishaKav/pytest-coverage-comment@v1.13.1
         with:
           pytest-coverage-path: ./pytest-coverage.txt
           pytest-xml-coverage-path: ./coverage.xml
